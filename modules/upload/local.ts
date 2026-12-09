@@ -6,17 +6,20 @@ import type { StorageDriver } from "./types";
 
 /**
  * 로컬 개발용 저장소: S3 계정 없이 업로드 흐름 전체를 시험할 수 있다.
- * public/uploads 에 저장하고, 서명된 주소로만 올릴 수 있다.
+ * 서명된 주소로만 올릴 수 있고, 보여줄 때는 serve()를 연결한 라우트로 내보낸다.
+ *
+ * public/ 폴더에 저장하지 않는 이유: Next.js 프로덕션(next start)은 빌드할 때 public에 있던 파일만 내보내서
+ * 나중에 올린 사진이 보이지 않는다.
  *
  * Vercel 같은 서버리스에서는 파일 시스템이 읽기 전용·일회성이라 쓸 수 없다 → 배포 환경에서는 s3Driver.
  *
- *   // app/api/uploads/local/route.ts  (개발에서만)
- *   export const PUT = (req: Request) => localUploadHandler(driver)(req);
+ *   // app/api/uploads/local/route.ts           export const PUT = (req) => driver.verifyAndWrite(req);
+ *   // app/api/uploads/files/[...key]/route.ts  export const GET = (_req, { params }) => params.then((p) => driver.serve(p.key.join("/")));
  */
 export interface LocalDriverOptions {
-  /** 저장 폴더 (예: path.join(process.cwd(), "public/uploads")) */
+  /** 저장 폴더 (예: path.join(process.cwd(), ".uploads")) — public/ 밖에 둔다 */
   dir: string;
-  /** 브라우저에서 보이는 경로 (예: "/uploads") */
+  /** 브라우저에서 보이는 경로 = serve()를 연결한 라우트 (예: "/api/uploads/files") */
   publicPath: string;
   /** PUT을 받을 API 경로 (예: "/api/uploads/local") */
   uploadPath: string;
@@ -26,7 +29,11 @@ export interface LocalDriverOptions {
   now?: () => number;
 }
 
-export type LocalDriver = StorageDriver & { verifyAndWrite(req: Request): Promise<Response> };
+export type LocalDriver = StorageDriver & {
+  verifyAndWrite(req: Request): Promise<Response>;
+  /** 저장된 파일을 내보낸다. 저장할 때 기록한(확인된) 형식으로만, 다른 형식으로 해석되지 않게 막는다. */
+  serve(key: string): Promise<Response>;
+};
 
 export function localDriver(options: LocalDriverOptions): LocalDriver {
   if (process.env.VERCEL) throw new Error("localDriver는 Vercel에서 쓸 수 없습니다. s3Driver를 쓰세요.");
@@ -77,6 +84,25 @@ export function localDriver(options: LocalDriverOptions): LocalDriver {
     },
     publicUrl(key) {
       return `${options.publicPath.replace(/\/+$/, "")}/${key}`;
+    },
+
+    async serve(key) {
+      try {
+        if (!/^[a-z0-9-]+(\/[A-Za-z0-9_-]+)+\.[a-z0-9]+$/.test(key)) return new Response(null, { status: 404 });
+        const file = pathOf(key);
+        const [bytes, type] = await Promise.all([readFile(file), readFile(file + ".type", "utf8").catch(() => "")]);
+        if (!/^image\/(jpeg|png|webp|gif|avif)$|^application\/pdf$/.test(type)) return new Response(null, { status: 404 });
+        return new Response(new Uint8Array(bytes), {
+          headers: {
+            "content-type": type,
+            "x-content-type-options": "nosniff",
+            "content-security-policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
+            "cache-control": "public, max-age=31536000, immutable",
+          },
+        });
+      } catch {
+        return new Response(null, { status: 404 });
+      }
     },
 
     /** 서명된 PUT 요청을 확인하고 파일을 쓴다. */

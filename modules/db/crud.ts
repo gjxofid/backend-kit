@@ -6,7 +6,7 @@ import { dbTry, orNotFound } from "./errors";
 type AnyDb = PgDatabase<any, any, any>;
 type TableWithId = PgTable & { id: PgColumn };
 
-export interface CrudOptions<T extends TableWithId> {
+export interface CrudOptions {
   /**
    * 소유자 컬럼(예: todos.userId). 지정하면 모든 조회·수정·삭제에 "내 것만" 조건이 붙는다.
    * 다른 사람의 글을 ID만 바꿔 수정하는 공격(IDOR)을 막는 핵심 장치.
@@ -24,7 +24,7 @@ export interface CrudOptions<T extends TableWithId> {
  *
  * ownerColumn을 지정했는데 ownerId를 안 넘기면 실수로 보고 에러를 낸다.
  */
-export function createCrud<T extends TableWithId>(db: AnyDb, table: T, options: CrudOptions<T> = {}) {
+export function createCrud<T extends TableWithId>(db: AnyDb, table: T, options: CrudOptions = {}) {
   type Row = T["$inferSelect"];
   type Insert = T["$inferInsert"];
   type Patch = Partial<Omit<Insert, "id" | "createdAt" | "updatedAt">>;

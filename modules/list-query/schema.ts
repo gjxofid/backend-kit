@@ -39,7 +39,7 @@ export const queryBoolean = () =>
 export const queryArray = <T extends z.ZodType>(item: T) =>
   z.preprocess((v) => (v === undefined ? undefined : Array.isArray(v) ? v : [v]), z.array(item));
 
-export function listQuerySchema<F extends string, Filters extends z.ZodRawShape = {}>(config: ListQueryConfig<F, Filters>) {
+export function listQuerySchema<F extends string, Filters extends z.ZodRawShape = Record<never, never>>(config: ListQueryConfig<F, Filters>) {
   const defaultLimit = config.defaultLimit ?? 20;
   const maxLimit = config.maxLimit ?? 100;
   const allowed = new Set<string>(config.sortable);

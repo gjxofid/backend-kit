@@ -49,6 +49,18 @@ describe("uploader + localDriver", () => {
     expect(done).toMatchObject({ key: p.key, url: `/uploads/${p.key}`, size: PNG.length, contentType: "image/png" });
   });
 
+  it("serve: 확인된 형식으로만 내보내고, 형식 기록이 없거나 경로가 이상하면 404", async () => {
+    const p = await up.prepare({ contentType: "image/png", size: PNG.length, ownerId: "viewer" });
+    await put(p.uploadUrl, PNG, "image/png");
+    const res = await driver.serve(p.key);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("image/png");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(new Uint8Array(await res.arrayBuffer())).toEqual(PNG);
+    expect((await driver.serve("products/../../etc/passwd.png")).status).toBe(404);
+    expect((await driver.serve("products/viewer/nope.png")).status).toBe(404);
+  });
+
   it("형식·크기는 준비 단계에서 거부", async () => {
     await expect(up.prepare({ contentType: "image/svg+xml", size: 10, ownerId: "a" })).rejects.toMatchObject({ status: 415 });
     await expect(up.prepare({ contentType: "text/html", size: 10, ownerId: "a" })).rejects.toMatchObject({ status: 415 });
