@@ -2,6 +2,7 @@ import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 /**
  * Better Auth 기본 테이블 4개 (Better Auth 1.7의 drizzle 스키마 생성기 출력을 기준으로 정리).
+ * user.role만 키트에서 추가한 컬럼이다 (server.ts의 additionalFields와 짝).
  * Better Auth 버전을 올리거나 플러그인(2단계 인증, 관리자 등)을 추가하면 테이블이 늘어날 수 있다.
  * 그때는 `npx @better-auth/cli generate`로 다시 생성해 비교한다.
  *
@@ -14,6 +15,8 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
+  /** 역할. 가입할 때 사용자가 정할 수 없고(input: false) 기본값은 "user". rbac 모듈이 사용한다. */
+  role: text("role").notNull().default("user"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().$onUpdate(() => new Date()).notNull(),
 });
