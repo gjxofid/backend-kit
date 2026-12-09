@@ -1,0 +1,17 @@
+{
+  "name": "api-proxy",
+  "summary": "외부 API 키 숨김 + 캐시(실패 시 직전 값) + 재시도·타임아웃 + 외부 한도·사용자별 요청 제한",
+  "dependsOn": [
+    "validation"
+  ],
+  "npm": [
+    "zod"
+  ],
+  "env": [
+    "(선택) UPSTASH_REDIS_REST_URL",
+    "(선택) UPSTASH_REDIS_REST_TOKEN"
+  ],
+  "clientFiles": [],
+  "devNpm": [],
+  "testNpm": []
+}

@@ -1,0 +1,21 @@
+{
+  "name": "auth",
+  "summary": "Better Auth 기반 이메일·소셜(구글·깃허브·카카오·네이버) 로그인, 세션, 보호 라우트",
+  "dependsOn": [
+    "validation",
+    "db"
+  ],
+  "npm": [
+    "better-auth"
+  ],
+  "env": [
+    "BETTER_AUTH_SECRET",
+    "BETTER_AUTH_URL",
+    "(선택) GOOGLE_CLIENT_ID/SECRET 등"
+  ],
+  "clientFiles": [
+    "client.ts"
+  ],
+  "devNpm": [],
+  "testNpm": []
+}

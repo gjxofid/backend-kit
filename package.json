@@ -1,0 +1,29 @@
+{
+  "name": "backend-kit",
+  "version": "0.1.0",
+  "description": "PROJECT_BRIEF 프론트 프로젝트에 붙여 쓰는 모듈식 백엔드 키트 (Next.js Route Handler 기준)",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "better-auth": "^1.7.30",
+    "drizzle-orm": "^0.45.4",
+    "postgres": "^4.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "drizzle-kit": "^0.31.11",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "module"
+}

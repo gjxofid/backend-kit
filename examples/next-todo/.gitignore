@@ -1,0 +1,5 @@
+node_modules
+.next
+src/kit
+.env.local
+next-env.d.ts

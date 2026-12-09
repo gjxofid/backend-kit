@@ -1,0 +1,19 @@
+{
+  "name": "list-query",
+  "summary": "목록 API 규칙: 검색·필터·정렬·커서/페이지 번호 페이지네이션 + URL 상태·무한 스크롤 도우미",
+  "dependsOn": [
+    "validation",
+    "db"
+  ],
+  "npm": [
+    "zod",
+    "drizzle-orm"
+  ],
+  "env": [],
+  "clientFiles": [
+    "client.ts",
+    "schema.ts"
+  ],
+  "devNpm": [],
+  "testNpm": []
+}

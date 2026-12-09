@@ -1,0 +1,21 @@
+{
+  "name": "db",
+  "summary": "Postgres 연결(Drizzle)·공통 컬럼·DB 에러 변환·소유자 범위 CRUD",
+  "dependsOn": [
+    "validation"
+  ],
+  "npm": [
+    "drizzle-orm",
+    "postgres"
+  ],
+  "devNpm": [
+    "drizzle-kit"
+  ],
+  "testNpm": [
+    "@electric-sql/pglite"
+  ],
+  "env": [
+    "DATABASE_URL"
+  ],
+  "clientFiles": []
+}

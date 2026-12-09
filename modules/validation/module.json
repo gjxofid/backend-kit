@@ -1,0 +1,14 @@
+{
+  "name": "validation",
+  "summary": "입력 검증(Zod)·통일된 에러 응답·라우트 래퍼·환경변수 검증·프론트 fetch 도우미",
+  "dependsOn": [],
+  "npm": [
+    "zod"
+  ],
+  "env": [],
+  "clientFiles": [
+    "client.ts"
+  ],
+  "devNpm": [],
+  "testNpm": []
+}
