@@ -1,0 +1,20 @@
+{
+  "name": "community",
+  "summary": "게시글·댓글(1단계 답글)·좋아요, 작성자·운영자 권한, 소프트 삭제, 집계 수 동시성 안전",
+  "dependsOn": [
+    "auth",
+    "db",
+    "list-query",
+    "validation"
+  ],
+  "npm": [
+    "zod",
+    "drizzle-orm"
+  ],
+  "env": [],
+  "clientFiles": [
+    "inputs.ts"
+  ],
+  "devNpm": [],
+  "testNpm": []
+}

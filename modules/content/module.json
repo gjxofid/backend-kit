@@ -1,0 +1,13 @@
+{
+  "name": "content",
+  "summary": "마크다운 글 모음(블로그·문서): 앞머리 검증, 목차·읽는 시간, 태그·검색·이전/다음 글, RSS",
+  "dependsOn": [],
+  "npm": [
+    "yaml",
+    "zod"
+  ],
+  "env": [],
+  "clientFiles": [],
+  "devNpm": [],
+  "testNpm": []
+}

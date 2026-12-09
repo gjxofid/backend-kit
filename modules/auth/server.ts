@@ -56,6 +56,12 @@ export function createAuth(options: CreateAuthOptions) {
         : {}),
     },
     socialProviders: options.social,
+    user: {
+      additionalFields: {
+        // input: false → 가입·프로필 수정 요청에 role을 넣어도 무시된다. 역할 변경은 rbac 모듈의 setUserRole로만.
+        role: { type: "string", required: false, defaultValue: "user", input: false },
+      },
+    },
     session: {
       expiresIn: options.sessionExpiresIn ?? 60 * 60 * 24 * 7,
       updateAge: 60 * 60 * 24, // 하루에 한 번만 만료 시간을 연장 (DB 쓰기 줄이기)

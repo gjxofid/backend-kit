@@ -7,12 +7,27 @@ on:
 jobs:
   modules:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: kit_test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # 실제 Postgres 동시성 테스트 (community)
+      KIT_PG_URL: postgres://postgres:postgres@localhost:5432/kit_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      # 가짜 S3 서버 (upload 모듈 S3 흐름 테스트)
+      - run: pip install "moto[server]"
       - run: npm ci
       - run: npm run check
+      - run: npm run check:copy
 
   example:
     runs-on: ubuntu-latest

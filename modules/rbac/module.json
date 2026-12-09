@@ -1,0 +1,16 @@
+{
+  "name": "rbac",
+  "summary": "역할·권한표, requirePermission(401/403), 역할 변경(마지막 관리자 보호)·감사 기록",
+  "dependsOn": [
+    "auth",
+    "db",
+    "validation"
+  ],
+  "npm": [],
+  "env": [],
+  "clientFiles": [
+    "policy.ts"
+  ],
+  "devNpm": [],
+  "testNpm": []
+}
