@@ -83,6 +83,19 @@ describe("defineRoute", () => {
     log.mockRestore();
   });
 
+  it("Next.js 흐름 제어 신호(redirect·프리렌더 중단)는 500으로 바꾸지 않고 다시 던진다", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    for (const digest of ["NEXT_PRERENDER_INTERRUPTED", "NEXT_REDIRECT;replace;/login;307;", "NEXT_HTTP_ERROR_FALLBACK;404", "DYNAMIC_SERVER_USAGE"]) {
+      const signal = Object.assign(new Error("signal"), { digest });
+      const r = defineRoute({}, () => {
+        throw signal;
+      });
+      await expect(r(new Request("http://x"))).rejects.toBe(signal);
+    }
+    expect(log).not.toHaveBeenCalled();
+    log.mockRestore();
+  });
+
   it("undefined를 돌려주면 204, Response는 그대로", async () => {
     expect((await defineRoute({}, () => undefined)(new Request("http://x"))).status).toBe(204);
     const passthrough = await defineRoute({}, () => new Response("hi", { status: 201 }))(new Request("http://x"));

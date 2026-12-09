@@ -112,8 +112,18 @@ export function validationError(error: z.ZodError, message = "입력값을 확�
   return new AppError("VALIDATION_FAILED", message, { fields: zodToFieldErrors(error) });
 }
 
+/**
+ * 프레임워크가 흐름 제어용으로 던지는 신호인지 (Next.js의 redirect()·notFound()·프리렌더 중단 등).
+ * 이것을 잡아서 500으로 바꾸면 리다이렉트가 깨지고, 빌드 로그에 가짜 에러가 찍힌다 → 그대로 다시 던진다.
+ */
+export function isFrameworkSignal(err: unknown): boolean {
+  const digest = (err as { digest?: unknown } | null)?.digest;
+  return typeof digest === "string" && (digest.startsWith("NEXT_") || digest === "DYNAMIC_SERVER_USAGE");
+}
+
 /** 알 수 없는 예외를 응답으로 바꾼다. 내부 메시지는 응답에 넣지 않는다(정보 노출 방지). */
 export function toErrorResponse(err: unknown, log: (e: unknown) => void = console.error): Response {
+  if (isFrameworkSignal(err)) throw err;
   if (err instanceof AppError) return err.toResponse();
   log(err);
   return errors.internal().toResponse();
