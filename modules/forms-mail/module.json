@@ -1,0 +1,24 @@
+{
+  "name": "forms-mail",
+  "summary": "문의·신청 폼 API, 메일 발송(Resend), 봇 차단(허니팟·작성 시간·Turnstile), 접수 저장, 비밀번호 재설정 메일",
+  "dependsOn": [
+    "validation",
+    "api-proxy",
+    "db"
+  ],
+  "npm": [
+    "zod",
+    "drizzle-orm"
+  ],
+  "env": [
+    "RESEND_API_KEY",
+    "MAIL_FROM",
+    "FORM_SECRET",
+    "(선택) TURNSTILE_SECRET_KEY"
+  ],
+  "clientFiles": [
+    "client.ts"
+  ],
+  "devNpm": [],
+  "testNpm": []
+}

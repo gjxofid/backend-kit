@@ -1,0 +1,18 @@
+{
+  "name": "stats",
+  "summary": "대시보드 집계: 한국 시간 기간 프리셋, 일·주·월 시계열(빈 칸 0), KPI 전기간 대비, 상위 N",
+  "dependsOn": [
+    "db",
+    "validation"
+  ],
+  "npm": [
+    "zod",
+    "drizzle-orm"
+  ],
+  "env": [],
+  "clientFiles": [
+    "range.ts"
+  ],
+  "devNpm": [],
+  "testNpm": []
+}

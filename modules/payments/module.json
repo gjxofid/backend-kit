@@ -1,0 +1,20 @@
+{
+  "name": "payments",
+  "summary": "토스페이먼츠 결제: 서버 금액 계산·대조, 승인·재조회·취소, 웹훅 복구, 주문 상태 관리",
+  "dependsOn": [
+    "auth",
+    "db",
+    "validation"
+  ],
+  "npm": [
+    "zod",
+    "drizzle-orm"
+  ],
+  "env": [
+    "TOSS_SECRET_KEY",
+    "NEXT_PUBLIC_TOSS_CLIENT_KEY"
+  ],
+  "clientFiles": [],
+  "devNpm": [],
+  "testNpm": []
+}

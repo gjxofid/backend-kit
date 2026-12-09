@@ -21,6 +21,7 @@
 소셜 로그인: `createAuth({ ..., social: { kakao: { clientId, clientSecret } } })`. 각 서비스 개발자 콘솔에 콜백 주소 `https://<도메인>/api/auth/callback/<kakao|naver|google|github>` 등록 필요.
 
 ## 주의
+- `user.role`(기본 "user")은 키트가 추가한 컬럼이다. 가입 요청에 `role`을 넣어도 무시된다. 바꾸는 방법은 rbac 모듈의 `setUserRole`뿐.
 - `user.id`는 text다. 내 테이블의 `userId`도 `text(...).references(() => user.id)`.
 - `BETTER_AUTH_SECRET`은 32자 이상(`openssl rand -base64 32`). 짧으면 시작할 때 에러.
 - Better Auth는 `NODE_ENV=test`에서 Origin 검사를 기본으로 끄는데, 이 모듈은 항상 켠다(E2E가 실제와 같게).
