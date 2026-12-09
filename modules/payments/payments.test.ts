@@ -118,6 +118,18 @@ describe("주문 만들기", () => {
     expect(await t.db.select().from(orderItems).where(eq(orderItems.orderId, row!.id))).toHaveLength(2);
   });
 
+  it("배송비 같은 추가 금액은 합계에 넣고 주문명에는 세지 않는다, 0원이면 항목도 만들지 않는다", async () => {
+    const o = await createOrder(t.db, { userId: "buyer", items: [{ sku: "keycap", quantity: 1 }], catalog, extras: [{ sku: "shipping", name: "배송비", amount: 3000 }] });
+    expect(o).toMatchObject({ amount: 52_000, orderName: "PBT 키캡 세트" });
+    const [row] = await t.db.select().from(orders).where(eq(orders.orderNumber, o.orderNumber));
+    expect((await t.db.select().from(orderItems).where(eq(orderItems.orderId, row!.id))).map((i) => i.sku).sort()).toEqual(["keycap", "shipping"]);
+
+    const free = await createOrder(t.db, { userId: "buyer", items: [{ sku: "kb-75", quantity: 1 }], catalog, extras: [{ sku: "shipping", name: "배송비", amount: 0 }] });
+    const [row2] = await t.db.select().from(orders).where(eq(orders.orderNumber, free.orderNumber));
+    expect(await t.db.select().from(orderItems).where(eq(orderItems.orderId, row2!.id))).toHaveLength(1);
+    await expect(createOrder(t.db, { userId: "buyer", items: [{ sku: "kb-75", quantity: 1 }], catalog, extras: [{ sku: "x", name: "할인", amount: -1000 }] })).rejects.toThrow("extras 금액");
+  });
+
   it("없는 상품·수량 오류·빈 장바구니는 거부", async () => {
     await expect(createOrder(t.db, { userId: "buyer", items: [{ sku: "free-money", quantity: 1 }], catalog })).rejects.toMatchObject({ status: 400 });
     await expect(createOrder(t.db, { userId: "buyer", items: [{ sku: "kb-75", quantity: 0 }], catalog })).rejects.toThrow();

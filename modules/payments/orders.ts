@@ -48,7 +48,16 @@ function newOrderNumber(now = new Date()) {
 
 export async function createOrder(
   db: AnyDb,
-  input: { userId: string; items: z.input<typeof orderItemsInput>; catalog: (skus: string[]) => Promise<Map<string, CatalogItem>> },
+  input: {
+    userId: string;
+    items: z.input<typeof orderItemsInput>;
+    catalog: (skus: string[]) => Promise<Map<string, CatalogItem>>;
+    /**
+     * 상품이 아닌 금액 (배송비 등). 서버가 계산한 값만 넣는다. 주문명("A 외 N건")에는 세지 않는다.
+     * 할인은 음수로 넣지 말고 상품 가격 계산(catalog)에 반영한다.
+     */
+    extras?: { sku: string; name: string; amount: number }[];
+  },
 ) {
   const items = orderItemsInput.parse(input.items);
   const merged = new Map<string, number>();
@@ -61,13 +70,21 @@ export async function createOrder(
     if (!Number.isInteger(p.price) || p.price <= 0) throw new Error(`catalog 가격 오류: ${sku}`);
     return { sku, quantity, name: p.name, unitPrice: p.price };
   });
-  const amount = lines.reduce((s, l) => s + l.unitPrice * l.quantity, 0);
+  for (const e of input.extras ?? []) {
+    if (!Number.isInteger(e.amount) || e.amount < 0) throw new Error(`extras 금액 오류: ${e.sku}`);
+    if (merged.has(e.sku)) throw new Error(`extras sku가 상품과 겹칩니다: ${e.sku}`);
+  }
+  const extras = (input.extras ?? []).filter((e) => e.amount > 0);
+  const amount = lines.reduce((s, l) => s + l.unitPrice * l.quantity, 0) + extras.reduce((s, e) => s + e.amount, 0);
   if (amount > 100_000_000) throw errors.badRequest("결제 금액이 너무 큽니다.");
   const orderName = lines.length === 1 ? lines[0]!.name : `${lines[0]!.name} 외 ${lines.length - 1}건`;
 
   return db.transaction(async (tx) => {
     const [order] = await tx.insert(orders).values({ orderNumber: newOrderNumber(), userId: input.userId, amount, orderName: orderName.slice(0, 100) }).returning();
-    await tx.insert(orderItems).values(lines.map((l) => ({ ...l, orderId: order!.id })));
+    await tx.insert(orderItems).values([
+      ...lines.map((l) => ({ ...l, orderId: order!.id })),
+      ...extras.map((e) => ({ sku: e.sku, name: e.name, unitPrice: e.amount, quantity: 1, orderId: order!.id })),
+    ]);
     return { orderNumber: order!.orderNumber, amount, orderName: order!.orderName };
   });
 }
